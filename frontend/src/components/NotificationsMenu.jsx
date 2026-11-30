@@ -1,5 +1,14 @@
 import { Button, Dialog, DialogTrigger, Heading, Popover } from 'react-aria-components'
-import { Bell, CalendarClock, CircleAlert, CircleX, Inbox, ShieldCheck, Sparkles, X } from 'lucide-react'
+import {
+  Bell,
+  CalendarClock,
+  CircleAlert,
+  CircleX,
+  Inbox,
+  ShieldCheck,
+  Sparkles,
+  X,
+} from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { openPanel, useDetectionTask } from '../lib/detectionTask.js'
 import {
