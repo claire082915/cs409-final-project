@@ -1,5 +1,14 @@
 import { Button, Dialog, DialogTrigger, Heading, Popover } from 'react-aria-components'
-import { Bell, CalendarClock, CircleAlert, ShieldCheck, Sparkles, X } from 'lucide-react'
+import {
+  Bell,
+  CalendarClock,
+  CircleAlert,
+  CircleX,
+  Inbox,
+  ShieldCheck,
+  Sparkles,
+  X,
+} from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { openPanel, useDetectionTask } from '../lib/detectionTask.js'
 import {
@@ -14,7 +23,10 @@ import '../styles/components/count-badge.css'
 import '../styles/components/notifications-menu.css'
 
 const ICON_BY_KIND = {
+  'borrow-request': Inbox,
   'auto-approved': ShieldCheck,
+  approved: ShieldCheck,
+  rejected: CircleX,
   'due-soon': CalendarClock,
   overdue: CircleAlert,
   found: Sparkles,
@@ -23,7 +35,10 @@ const ICON_BY_KIND = {
 }
 
 const LINK_BY_KIND = {
+  'borrow-request': '/borrow-request?view=received',
   'auto-approved': '/loan-details?view=lent',
+  approved: '/loan-details?view=borrowed',
+  rejected: '/borrow-request?view=sent',
   'due-soon': '/loan-details',
   overdue: '/loan-details',
 }

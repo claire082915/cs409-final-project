@@ -17,10 +17,28 @@ function personName(person) {
 }
 
 const LOAN_MESSAGES = {
+  'borrow-request': {
+    to: 'owner',
+    preference: 'borrowRequests',
+    title: 'New borrow request',
+    text: ({ item, borrower }) => `${borrower} requested ${item}.`,
+  },
   'auto-approved': {
     to: 'owner',
     title: 'Request auto-approved',
     text: ({ item, borrower }) => `${item} lent to ${borrower}.`,
+  },
+  approved: {
+    to: 'borrower',
+    preference: 'requestUpdates',
+    title: 'Request approved',
+    text: ({ item, owner }) => `${item} was approved by ${owner}.`,
+  },
+  rejected: {
+    to: 'borrower',
+    preference: 'requestUpdates',
+    title: 'Request declined',
+    text: ({ item, owner }) => `${item} was declined by ${owner}.`,
   },
   'due-soon': {
     to: 'borrower',

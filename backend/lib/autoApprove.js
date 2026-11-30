@@ -49,6 +49,7 @@ export async function approveTrustedRequests(ownerId, itemIds) {
     try {
       await request.save()
       await notifyLoan(request._id, 'auto-approved')
+      await notifyLoan(request._id, 'approved')
       approved.push(request)
     } catch (err) {
       // The owner approved another request for this item at the same moment
