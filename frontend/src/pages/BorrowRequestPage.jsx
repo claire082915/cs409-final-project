@@ -546,6 +546,7 @@ export default function BorrowRequestPage() {
       await apiFetch(`loans/${request._id}/${action}`, { method: 'PATCH', body })
       setRequests((current) => remainingRequests(current, request, action))
       refreshPendingActions()
+      refreshNotifications()
       toast.success(doneMessage)
       setApprovingRequest(null)
       setDecliningRequest(null)

@@ -1,6 +1,16 @@
 import mongoose from 'mongoose'
 
-const KINDS = ['auto-approved', 'due-soon', 'overdue', 'found', 'empty', 'error']
+const KINDS = [
+  'borrow-request',
+  'auto-approved',
+  'approved',
+  'rejected',
+  'due-soon',
+  'overdue',
+  'found',
+  'empty',
+  'error',
+]
 
 const notificationSchema = new mongoose.Schema(
   {

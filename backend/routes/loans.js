@@ -9,7 +9,7 @@ import { isOnLoan, loanedItemIds } from '../lib/availability.js'
 import { reputationsByUser } from '../lib/reputation.js'
 import { trustByUser } from '../lib/trust.js'
 import { approveTrustedRequests, autoApproves, requestsToAutoApprove } from '../lib/autoApprove.js'
-import { DUE_SOON_DAYS, MS_PER_DAY } from '../lib/notify.js'
+import { DUE_SOON_DAYS, MS_PER_DAY, notifyLoan } from '../lib/notify.js'
 import { campusToday } from '../lib/dueDate.js'
 // Read routes show the item and both users instead of bare ids
 const loanDetails = [
@@ -140,6 +140,7 @@ loansRoute.post(async function (req, res) {
     }
     throw err
   }
+  await notifyLoan(newLoan._id, 'borrow-request')
   if (await autoApproves(item.owner)) {
     await approveTrustedRequests(item.owner, [item._id])
     newLoan = await Loan.findById(newLoan._id)
@@ -280,6 +281,7 @@ approveRoute.patch(async function (req, res) {
     }
     throw err
   }
+  await notifyLoan(req.loan._id, 'approved')
   return res.status(200).json({ message: 'OK', data: req.loan })
 })
 
@@ -356,6 +358,7 @@ rejectRoute.patch(async function (req, res) {
 
   req.loan.status = 'rejected'
   await req.loan.save()
+  await notifyLoan(req.loan._id, 'rejected')
   return res.status(200).json({ message: 'OK', data: req.loan })
 })
 
