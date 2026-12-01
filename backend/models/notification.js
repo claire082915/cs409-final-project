@@ -2,11 +2,16 @@ import mongoose from 'mongoose'
 
 const KINDS = [
   'borrow-request',
+  'cancelled',
   'auto-approved',
   'approved',
   'rejected',
+  'item-removed',
+  'returned',
+  'confirmed',
   'due-soon',
   'overdue',
+  'lent-overdue',
   'found',
   'empty',
   'error',

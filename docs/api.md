@@ -112,7 +112,14 @@ A borrower is `trusted` with 3+ confirmed returns, 90% on time, and a 4+ average
 
 ## Notifications
 
-`GET notifications` returns your 20 newest notifications. For loans you borrowed, it also adds one due soon reminder within 3 days of the due date, and one overdue reminder after the due day ends (unless `dueDateReminders` is off).
+`GET notifications` returns the 20 newest notifications from the backend. Loan events notify the other person, and each group turns off with its own toggle on the Account page:
+
+- `borrowRequests`: new and withdrawn requests, to the owner
+- `requestUpdates`: approved and declined requests, to the borrower
+- `returnUpdates`: returns to the owner, confirmed returns to the borrower, and one overdue notice to the owner after the due day ends
+- `dueDateReminders`: one due soon reminder within 3 days of the due date and one overdue reminder after the due day ends, to the borrower
+
+There's no scheduled job, so `GET notifications` creates any due soon and overdue reminders before returning the notifications.
 
 ## Profiles
 

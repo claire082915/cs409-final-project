@@ -10,13 +10,12 @@ import EmptyState from '../components/EmptyState.jsx'
 import InfoTip from '../components/InfoTip.jsx'
 import LoanStatus from '../components/LoanStatus.jsx'
 import { apiFetch } from '../lib/api.js'
-import { matchesDueDate } from '../lib/dueDate.js'
+import { ANY_DUE_DATE, matchesDueDate } from '../lib/dueDate.js'
 import { getStatus, isOverdue } from '../lib/loanStatus.js'
 import { formatDueDate, formatTimestamp } from '../lib/campusDate.js'
 import '../styles/pages/dashboard.css'
 
 const ATTENTION_ORDER = ['overdue', 'returned', 'pending']
-const DEFAULT_DUE_FILTER = { range: 'custom', amount: 7, unit: 'days' }
 const DUE_FILTER_KEY = 'dashboardDueFilter'
 // Picked by hand
 const RECENT_ACTIVITY_COUNT = 10
@@ -205,7 +204,7 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [dueFilter, setDueFilter] = useState(
-    () => JSON.parse(localStorage.getItem(DUE_FILTER_KEY)) ?? DEFAULT_DUE_FILTER,
+    () => JSON.parse(localStorage.getItem(DUE_FILTER_KEY)) ?? ANY_DUE_DATE,
   )
 
   useEffect(() => {

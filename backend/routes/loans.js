@@ -140,10 +140,13 @@ loansRoute.post(async function (req, res) {
     }
     throw err
   }
-  await notifyLoan(newLoan._id, 'borrow-request')
   if (await autoApproves(item.owner)) {
     await approveTrustedRequests(item.owner, [item._id])
     newLoan = await Loan.findById(newLoan._id)
+  }
+  // Auto-approve would have already notified the owner, so only a request that's still waiting gets a new request notice
+  if (newLoan.status === 'requested') {
+    await notifyLoan(newLoan._id, 'borrow-request')
   }
   return res.status(201).json({ message: 'OK', data: newLoan })
 })
@@ -313,6 +316,7 @@ returnRoute.patch(async function (req, res) {
     ratee: req.loan.owner,
     score: req.body.score,
   })
+  await notifyLoan(req.loan._id, 'returned')
   return res.status(200).json({ message: 'OK', data: req.loan })
 })
 
@@ -339,6 +343,7 @@ confirmRoute.patch(async function (req, res) {
     ratee: req.loan.borrower,
     score: req.body.score,
   })
+  await notifyLoan(req.loan._id, 'confirmed')
   // The item is free again, so the next trusted request can have it
   if (req.user.preferences.autoApprove) {
     await approveTrustedRequests(req.userId, [req.loan.item])
@@ -374,6 +379,7 @@ cancelRoute.patch(async function (req, res) {
 
   req.loan.status = 'cancelled'
   await req.loan.save()
+  await notifyLoan(req.loan._id, 'cancelled')
   return res.status(200).json({ message: 'OK', data: req.loan })
 })
 

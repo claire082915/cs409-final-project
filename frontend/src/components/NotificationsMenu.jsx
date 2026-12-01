@@ -3,10 +3,15 @@ import {
   Bell,
   CalendarClock,
   CircleAlert,
+  CircleCheck,
   CircleX,
+  Handshake,
   Inbox,
+  PackageCheck,
+  PackageX,
   ShieldCheck,
   Sparkles,
+  Undo2,
   X,
 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
@@ -24,11 +29,16 @@ import '../styles/components/notifications-menu.css'
 
 const ICON_BY_KIND = {
   'borrow-request': Inbox,
+  cancelled: Undo2,
   'auto-approved': ShieldCheck,
-  approved: ShieldCheck,
+  approved: CircleCheck,
   rejected: CircleX,
+  'item-removed': PackageX,
+  returned: PackageCheck,
+  confirmed: Handshake,
   'due-soon': CalendarClock,
   overdue: CircleAlert,
+  'lent-overdue': CircleAlert,
   found: Sparkles,
   empty: Sparkles,
   error: Sparkles,
@@ -36,11 +46,16 @@ const ICON_BY_KIND = {
 
 const LINK_BY_KIND = {
   'borrow-request': '/borrow-request?view=received',
+  cancelled: '/borrow-request?view=received',
   'auto-approved': '/loan-details?view=lent',
   approved: '/loan-details?view=borrowed',
   rejected: '/borrow-request?view=sent',
+  'item-removed': '/borrow-request?view=sent',
+  returned: '/loan-details?view=lent',
+  confirmed: '/loan-details?view=borrowed',
   'due-soon': '/loan-details',
   overdue: '/loan-details',
+  'lent-overdue': '/loan-details?view=lent',
 }
 
 const relativeTime = new Intl.RelativeTimeFormat('en', { numeric: 'auto' })
@@ -62,7 +77,8 @@ function timeAgo(createdAt) {
 }
 
 function NotificationRow({ notification, onOpen }) {
-  const Icon = ICON_BY_KIND[notification.kind]
+  // Unknown kinds show the bell, so a new kind on the backend doesn't crash the menu
+  const Icon = ICON_BY_KIND[notification.kind] ?? Bell
   return (
     <li>
       <button

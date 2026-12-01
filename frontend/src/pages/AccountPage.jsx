@@ -200,7 +200,7 @@ export default function AccountPage() {
                 />
                 <SettingToggle
                   label="Borrow request notifications"
-                  description="When someone asks to borrow your item"
+                  description="When someone asks to borrow your item or withdraws the request"
                   checked={preferences.borrowRequests}
                   onChange={() => togglePreference('borrowRequests')}
                 />
@@ -212,7 +212,7 @@ export default function AccountPage() {
                 />
                 <SettingToggle
                   label="Return update notifications"
-                  description="When an item is returned or the return is confirmed"
+                  description="When an item is returned, confirmed or overdue"
                   checked={preferences.returnUpdates}
                   onChange={() => togglePreference('returnUpdates')}
                 />

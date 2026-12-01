@@ -23,6 +23,12 @@ const LOAN_MESSAGES = {
     title: 'New borrow request',
     text: ({ item, borrower }) => `${borrower} requested ${item}.`,
   },
+  cancelled: {
+    to: 'owner',
+    preference: 'borrowRequests',
+    title: 'Request withdrawn',
+    text: ({ item, borrower }) => `${borrower} withdrew their request for ${item}.`,
+  },
   'auto-approved': {
     to: 'owner',
     title: 'Request auto-approved',
@@ -32,13 +38,37 @@ const LOAN_MESSAGES = {
     to: 'borrower',
     preference: 'requestUpdates',
     title: 'Request approved',
-    text: ({ item, owner }) => `${item} was approved by ${owner}.`,
+    text: ({ item, owner }) => `${owner} approved your request for ${item}.`,
   },
   rejected: {
     to: 'borrower',
     preference: 'requestUpdates',
     title: 'Request declined',
-    text: ({ item, owner }) => `${item} was declined by ${owner}.`,
+    text: ({ item, owner }) => `${owner} declined your request for ${item}.`,
+  },
+  'item-removed': {
+    to: 'borrower',
+    preference: 'requestUpdates',
+    title: 'Request declined',
+    text: ({ item, owner }) => `${owner} removed ${item}, so your request was declined.`,
+  },
+  returned: {
+    to: 'owner',
+    preference: 'returnUpdates',
+    title: 'Item returned',
+    text: ({ item, borrower }) => `${borrower} returned ${item}, check the photo and confirm.`,
+  },
+  confirmed: {
+    to: 'borrower',
+    preference: 'returnUpdates',
+    title: 'Return confirmed',
+    text: ({ item, owner }) => `${owner} confirmed ${item} is back.`,
+  },
+  'lent-overdue': {
+    to: 'owner',
+    preference: 'returnUpdates',
+    title: 'Not returned yet',
+    text: ({ item, borrower, dueDate }) => `${borrower} was due to return ${item} on ${dueDate}.`,
   },
   'due-soon': {
     to: 'borrower',
@@ -95,7 +125,7 @@ async function remindOnce(loanId, kind, createdAt) {
 
 // Dated the day the reminder started to apply, so a late visit still shows the right day
 function reminderDate(loan, kind) {
-  if (kind === 'overdue') {
+  if (kind === 'overdue' || kind === 'lent-overdue') {
     return campusDayStart(new Date(loan.dueDate.getTime() + MS_PER_DAY))
   }
   const windowStart = campusDayStart(new Date(loan.dueDate.getTime() - DUE_SOON_DAYS * MS_PER_DAY))
@@ -106,15 +136,25 @@ function reminderDate(loan, kind) {
 export async function createDueReminders(userId) {
   const today = campusToday()
   const dueSoonCutoff = new Date(today.getTime() + DUE_SOON_DAYS * MS_PER_DAY)
-  const [loans, made] = await Promise.all([
+  const [borrowed, lentOverdue, made] = await Promise.all([
     Loan.find({ borrower: userId, status: 'approved', dueDate: { $lte: dueSoonCutoff } }),
-    Notification.find({ user: userId, kind: { $in: ['due-soon', 'overdue'] } }).select('loan kind'),
+    Loan.find({ owner: userId, status: 'approved', dueDate: { $lt: today } }),
+    Notification.find({
+      user: userId,
+      kind: { $in: ['due-soon', 'overdue', 'lent-overdue'] },
+    }).select('loan kind'),
   ])
   const madeReminders = new Set(made.map((reminder) => `${reminder.loan} ${reminder.kind}`))
 
+  const reminders = []
+  for (const loan of borrowed) {
+    reminders.push({ loan, kind: loan.dueDate < today ? 'overdue' : 'due-soon' })
+  }
+  for (const loan of lentOverdue) {
+    reminders.push({ loan, kind: 'lent-overdue' })
+  }
   const newReminders = []
-  for (const loan of loans) {
-    const kind = loan.dueDate < today ? 'overdue' : 'due-soon'
+  for (const { loan, kind } of reminders) {
     if (!madeReminders.has(`${loan._id} ${kind}`)) {
       newReminders.push(remindOnce(loan._id, kind, reminderDate(loan, kind)))
     }

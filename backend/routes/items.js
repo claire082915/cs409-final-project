@@ -10,7 +10,7 @@ import { cropBox, hasArea, isSupportedPhoto, uprightJpeg } from '../lib/photoCro
 import { isOnLoan, loanedItemIds, withAvailability } from '../lib/availability.js'
 import { publicOwner } from '../lib/publicProfile.js'
 import { reputationsByUser } from '../lib/reputation.js'
-import { notifyDetection } from '../lib/notify.js'
+import { notifyDetection, notifyLoan } from '../lib/notify.js'
 
 // Owner can't be changed
 const editableFields = ['name', 'description', 'category', 'condition', 'photos']
@@ -267,7 +267,11 @@ router.delete('/:id', requireOwner, async (req, res) => {
   // Keep the doc and its photos so past loans can still show the item
   req.item.deletedAt = new Date()
   await req.item.save()
+  const requests = await Loan.find({ item: req.item._id, status: 'requested' })
   await Loan.updateMany({ item: req.item._id, status: 'requested' }, { status: 'rejected' })
+  for (const request of requests) {
+    await notifyLoan(request._id, 'item-removed')
+  }
   res.status(204).end()
 })
 
