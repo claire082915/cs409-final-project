@@ -25,8 +25,9 @@ export default function ItemDialog({ item, onClose, children }) {
         if (event.target === event.currentTarget) onClose()
       }}
     >
+      {/* With no form below, the item shows like the Edit item popup */}
       <section
-        className="modal browse-request-modal"
+        className={`modal browse-request-modal${children ? '' : ' item-view-modal'}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby="borrow-modal-title"

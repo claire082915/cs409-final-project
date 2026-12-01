@@ -37,7 +37,7 @@ Every response is `{ message, data }`, with `data` as `{}` on errors. Routes wit
 | `loans/:id/return`      | PATCH  | Mark the item returned (borrower)                             |
 | `loans/:id/confirm`     | PATCH  | Confirm the return (owner)                                    |
 | `loans/:id/reject`      | PATCH  | Reject a request (owner)                                      |
-| `loans/:id/cancel`      | PATCH  | Withdraw a request (borrower)                                 |
+| `loans/:id/cancel`      | PATCH  | Cancel a request (borrower)                                   |
 | `loans/lent`            | GET    | List loans you lent, newest first                             |
 | `loans/borrowed`        | GET    | List loans you borrowed, newest first                         |
 | `loans/reminders`       | GET    | List your borrowed loans that are overdue or due soon         |
@@ -100,7 +100,7 @@ Responses add `available`, which is `false` while the item is on loan. While it'
 | `due-soon`  | Approved and due within the next 3 days |
 | `returned`  | Returned by the borrower, or confirmed  |
 | `rejected`  | Rejected by the owner                   |
-| `cancelled` | Withdrawn by the borrower               |
+| `cancelled` | Cancelled by the borrower               |
 
 `GET loans/lent` also gives each borrower a `reputation` and `trust`. `GET loans/pending` returns the counts `{ requests, loans }`, and `GET loans/reminders` returns `{ overdue, dueSoon }`.
 
@@ -114,7 +114,7 @@ A borrower is `trusted` with 3+ confirmed returns, 90% on time, and a 4+ average
 
 `GET notifications` returns the 20 newest notifications from the backend. Loan events notify the other person, and each group turns off with its own toggle on the Account page:
 
-- `borrowRequests`: new and withdrawn requests, to the owner
+- `borrowRequests`: new and cancelled requests, to the owner
 - `requestUpdates`: approved and declined requests, to the borrower
 - `returnUpdates`: returns to the owner, confirmed returns to the borrower, and one overdue notice to the owner after the due day ends
 - `dueDateReminders`: one due soon reminder within 3 days of the due date and one overdue reminder after the due day ends, to the borrower

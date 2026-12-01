@@ -26,8 +26,8 @@ const LOAN_MESSAGES = {
   cancelled: {
     to: 'owner',
     preference: 'borrowRequests',
-    title: 'Request withdrawn',
-    text: ({ item, borrower }) => `${borrower} withdrew their request for ${item}.`,
+    title: 'Request cancelled',
+    text: ({ item, borrower }) => `${borrower} cancelled their request for ${item}.`,
   },
   'auto-approved': {
     to: 'owner',

@@ -17,6 +17,7 @@ import EmptyState from '../components/EmptyState.jsx'
 import AppLoader from '../components/AppLoader.jsx'
 import ConfirmDialog from '../components/ConfirmDialog.jsx'
 import ItemDialog from '../components/ItemDialog.jsx'
+import LoanStatus from '../components/LoanStatus.jsx'
 import DatePickerField from '../components/DatePickerField.jsx'
 import PendingLabel from '../components/PendingLabel.jsx'
 import PersonLink from '../components/PersonLink.jsx'
@@ -39,7 +40,26 @@ import TrustBadge from '../components/TrustBadge.jsx'
 // Received lists requests for your items, sent lists the ones you made
 const VIEWS = {
   received: { label: 'Received', endpoint: 'loans/lent?status=requested' },
-  sent: { label: 'Sent', endpoint: 'loans/borrowed?status=requested' },
+  sent: { label: 'Sent', endpoint: 'loans/borrowed' },
+}
+
+// Sent keeps declined and cancelled requests so the borrower can see how each one ended
+const SENT_STATUSES = ['requested', 'rejected', 'cancelled']
+
+function sentRequests(loans) {
+  return loans.filter((loan) => SENT_STATUSES.includes(loan.status))
+}
+
+function isPending(request) {
+  return request.status === 'requested'
+}
+
+// The saved loan isn't populated, so only its status and closed date are copied over
+function markCancelled(requests, cancelledLoan) {
+  const { status, updatedAt } = cancelledLoan
+  return requests.map((request) =>
+    request._id === cancelledLoan._id ? { ...request, status, updatedAt } : request,
+  )
 }
 
 // Received requests are a queue, so whoever asked first gets an answer first
@@ -83,11 +103,16 @@ function ItemPhoto({ item }) {
 }
 
 // Only spans, since callers put it inside headings and buttons
-function ItemTitle({ item }) {
+function ItemTitle({ item, request }) {
   return (
     <>
-      <span className="request-item-name truncate">{item.name}</span>
-      {item.available === false && <span className="loan-status status-pending">Lent</span>}
+      <span className="item-open-name truncate">{item.name}</span>
+      {/* A closed request shows how it ended, since whether the item is lent no longer matters */}
+      {request && !isPending(request) ? (
+        <LoanStatus loan={request} />
+      ) : (
+        item.available === false && <span className="loan-status status-pending">Lent</span>
+      )}
     </>
   )
 }
@@ -104,7 +129,10 @@ function RequestDetails({ request, person, personDetail }) {
       <p className="request-meta">
         <span>
           <CalendarDays size={14} aria-hidden="true" />
-          Return by {formatDueDate(request.dueDate, DATE_OPTIONS)}
+          {/* A closed request is never borrowed, so it shows when it closed */}
+          {isPending(request)
+            ? `Return by ${formatDueDate(request.dueDate, DATE_OPTIONS)}`
+            : `Closed ${formatTimestamp(request.updatedAt, DATE_OPTIONS)}`}
         </span>
         <span aria-hidden="true">·</span>
         <span>Requested {formatTimestamp(request.createdAt, DATE_OPTIONS)}</span>
@@ -250,7 +278,7 @@ function SentRequests({ requests, highlightId, onOpenItem, onCancel }) {
         >
           <button
             type="button"
-            className="request-item-open"
+            className="item-open"
             tabIndex={-1}
             aria-hidden="true"
             onClick={() => onOpenItem(request)}
@@ -261,11 +289,11 @@ function SentRequests({ requests, highlightId, onOpenItem, onCancel }) {
             <h2 className="request-title">
               <button
                 type="button"
-                className="request-item-open request-title"
+                className="item-open request-title"
                 aria-haspopup="dialog"
                 onClick={() => onOpenItem(request)}
               >
-                <ItemTitle item={request.item} />
+                <ItemTitle item={request.item} request={request} />
               </button>
             </h2>
             <RequestDetails
@@ -274,15 +302,17 @@ function SentRequests({ requests, highlightId, onOpenItem, onCancel }) {
               personDetail={<OwnerArea campusArea={request.owner.campusArea} />}
             />
           </div>
-          <div className="request-actions">
-            <button
-              type="button"
-              className="action-button request-decline"
-              onClick={() => onCancel(request)}
-            >
-              Cancel
-            </button>
-          </div>
+          {isPending(request) && (
+            <div className="request-actions">
+              <button
+                type="button"
+                className="action-button request-decline"
+                onClick={() => onCancel(request)}
+              >
+                Cancel
+              </button>
+            </div>
+          )}
         </article>
       ))}
     </div>
@@ -356,6 +386,17 @@ function OwnerArea({ campusArea }) {
       <MapPin size={14} aria-hidden="true" />
       {campusArea}
     </span>
+  )
+}
+
+function RequestCount({ label, count }) {
+  return (
+    <p className="count-label">
+      {label}
+      <small>
+        {count} {count === 1 ? 'request' : 'requests'}
+      </small>
+    </p>
   )
 }
 
@@ -478,7 +519,7 @@ export default function BorrowRequestPage() {
     setError('')
     apiFetch(VIEWS[view].endpoint)
       .then((data) => {
-        if (!cancelled) setRequests(data)
+        if (!cancelled) setRequests(view === 'sent' ? sentRequests(data) : data)
       })
       .catch((err) => {
         if (!cancelled) {
@@ -501,7 +542,9 @@ export default function BorrowRequestPage() {
     let cancelled = false
     Promise.all([apiFetch(VIEWS.received.endpoint), apiFetch(VIEWS.sent.endpoint)])
       .then(([received, sent]) => {
-        if (!cancelled) setRequestCounts({ received: received.length, sent: sent.length })
+        if (!cancelled) {
+          setRequestCounts({ received: received.length, sent: sentRequests(sent).length })
+        }
       })
       // The counts show 0 if they can't load, the list shows its own error
       .catch(() => {
@@ -543,8 +586,12 @@ export default function BorrowRequestPage() {
   const updateRequest = async (request, action, body, doneMessage) => {
     setActing(true)
     try {
-      await apiFetch(`loans/${request._id}/${action}`, { method: 'PATCH', body })
-      setRequests((current) => remainingRequests(current, request, action))
+      const savedLoan = await apiFetch(`loans/${request._id}/${action}`, { method: 'PATCH', body })
+      setRequests((current) =>
+        action === 'cancel'
+          ? markCancelled(current, savedLoan)
+          : remainingRequests(current, request, action),
+      )
       refreshPendingActions()
       refreshNotifications()
       toast.success(doneMessage)
@@ -556,6 +603,9 @@ export default function BorrowRequestPage() {
     }
     setActing(false)
   }
+
+  const pendingRequests = requests.filter(isPending)
+  const closedRequests = requests.filter((request) => !isPending(request))
 
   return (
     <AppShell>
@@ -599,26 +649,35 @@ export default function BorrowRequestPage() {
               <EmptyRequests view={view} />
             ) : (
               <>
-                <p className="count-label">
-                  Pending
-                  <small>
-                    {requests.length} {requests.length === 1 ? 'request' : 'requests'}
-                  </small>
-                </p>
-                {view === 'received' ? (
-                  <ReceivedRequests
-                    requests={requests}
-                    highlightId={highlightId}
-                    onApprove={setApprovingRequest}
-                    onDecline={setDecliningRequest}
-                  />
-                ) : (
-                  <SentRequests
-                    requests={requests}
-                    highlightId={highlightId}
-                    onOpenItem={setViewingRequest}
-                    onCancel={setCancelingRequest}
-                  />
+                {pendingRequests.length > 0 && (
+                  <>
+                    <RequestCount label="Pending" count={pendingRequests.length} />
+                    {view === 'received' ? (
+                      <ReceivedRequests
+                        requests={pendingRequests}
+                        highlightId={highlightId}
+                        onApprove={setApprovingRequest}
+                        onDecline={setDecliningRequest}
+                      />
+                    ) : (
+                      <SentRequests
+                        requests={pendingRequests}
+                        highlightId={highlightId}
+                        onOpenItem={setViewingRequest}
+                        onCancel={setCancelingRequest}
+                      />
+                    )}
+                  </>
+                )}
+                {closedRequests.length > 0 && (
+                  <>
+                    <RequestCount label="Closed" count={closedRequests.length} />
+                    <SentRequests
+                      requests={closedRequests}
+                      highlightId={highlightId}
+                      onOpenItem={setViewingRequest}
+                    />
+                  </>
                 )}
               </>
             )}

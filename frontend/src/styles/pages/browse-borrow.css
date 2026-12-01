@@ -111,9 +111,10 @@
   border-radius: var(--radius-container);
   background: var(--grey-25);
 }
-.borrow-item-photo,
-.borrow-item-photo img {
-  min-height: 205px;
+/* Square like Edit item, so a tall photo is cropped instead of stretching the popup */
+.borrow-item-photo {
+  align-self: start;
+  aspect-ratio: 1;
 }
 .borrow-item-details {
   align-self: start;
@@ -174,6 +175,24 @@
 .browse-request-button {
   min-width: 130px;
 }
+.item-view-modal {
+  width: min(100%, 570px);
+  padding: 28px;
+}
+.item-view-modal .borrow-item-summary {
+  grid-template-columns: 168px minmax(0, 1fr);
+  gap: 20px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.item-view-modal .borrow-item-details {
+  margin-top: 0;
+}
+.item-view-modal .browse-modal-close {
+  top: 24px;
+  right: 24px;
+}
 @media (max-width: 560px) {
   .browse-request-modal {
     padding: 13px;
@@ -183,10 +202,8 @@
     gap: 13px;
     padding: 12px;
   }
-  .borrow-item-photo,
-  .borrow-item-photo img {
-    min-height: 165px;
-    max-height: 200px;
+  .borrow-item-photo {
+    aspect-ratio: 16 / 9;
   }
   .borrow-item-details {
     margin-top: 0;
@@ -197,5 +214,11 @@
   }
   .borrow-request-form {
     padding: 17px 4px 3px;
+  }
+  .item-view-modal {
+    padding: 21px 18px;
+  }
+  .item-view-modal .borrow-item-summary {
+    grid-template-columns: 1fr;
   }
 }

@@ -3,7 +3,6 @@ import ItemNameButton from './ItemNameButton.jsx'
 import ItemTags from './ItemTags.jsx'
 import '../styles/components/item-card.css'
 
-// Cards without onOpen don't open, like your own items on Profile
 export default function ItemCard({ item, onOpen, children }) {
   return (
     <article className="item-card">
@@ -16,7 +15,7 @@ export default function ItemCard({ item, onOpen, children }) {
       </div>
       <div className="item-card-body">
         <h3 className="item-card-title">
-          {onOpen ? <ItemNameButton name={item.name} onClick={onOpen} /> : item.name}
+          <ItemNameButton name={item.name} onClick={onOpen} />
         </h3>
         <ItemTags category={item.category} condition={item.condition} />
         {children}

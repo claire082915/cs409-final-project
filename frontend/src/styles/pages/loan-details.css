@@ -43,6 +43,10 @@
   flex-wrap: wrap;
   gap: 8px;
 }
+/* Keeps a long name inside the heading so it still cuts off with an ellipsis */
+.loan-card-title-wrap .item-open {
+  max-width: 100%;
+}
 .loan-card-title-wrap h2 {
   overflow: hidden;
   max-width: 100%;

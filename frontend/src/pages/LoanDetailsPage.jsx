@@ -12,6 +12,7 @@ import EmptyState from '../components/EmptyState.jsx'
 import DueDateMenu from '../components/DueDateMenu.jsx'
 import FilterMenu from '../components/FilterMenu.jsx'
 import LoanStatus from '../components/LoanStatus.jsx'
+import ItemDialog from '../components/ItemDialog.jsx'
 import PendingLabel from '../components/PendingLabel.jsx'
 import PersonLink from '../components/PersonLink.jsx'
 import PhotoDropZone from '../components/PhotoDropZone.jsx'
@@ -80,7 +81,7 @@ function otherPerson(loan, direction) {
   return direction === 'borrowed' ? loan.owner : loan.borrower
 }
 
-function LoanCard({ loan, direction, isHighlighted, onAction }) {
+function LoanCard({ loan, direction, isHighlighted, onAction, onOpenItem }) {
   const person = otherPerson(loan, direction)
   const image = loan.item?.photos?.[0]
   const action =
@@ -90,16 +91,32 @@ function LoanCard({ loan, direction, isHighlighted, onAction }) {
 
   return (
     <article id={`loan-${loan._id}`} className={`loan-card${isHighlighted ? ' highlighted' : ''}`}>
-      <div className="loan-card-photo">
+      {/* The photo opens the item too but is skipped by keyboard, the name button covers it */}
+      <button
+        type="button"
+        className="item-open loan-card-photo"
+        tabIndex={-1}
+        aria-hidden="true"
+        onClick={() => onOpenItem(loan)}
+      >
         {image ? (
           <img src={image} alt="" loading="lazy" />
         ) : (
           <PackageOpen size={46} aria-hidden="true" />
         )}
-      </div>
+      </button>
       <div className="loan-card-main">
         <div className="loan-card-title-wrap">
-          <h2>{loan.item?.name || 'Deleted item'}</h2>
+          <h2>
+            <button
+              type="button"
+              className="item-open truncate"
+              aria-haspopup="dialog"
+              onClick={() => onOpenItem(loan)}
+            >
+              <span className="item-open-name">{loan.item?.name || 'Deleted item'}</span>
+            </button>
+          </h2>
           <LoanStatus loan={loan} />
         </div>
         <div className="loan-card-person">
@@ -191,6 +208,7 @@ export default function LoanDetailsPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [actionTarget, setActionTarget] = useState(null)
+  const [viewingLoan, setViewingLoan] = useState(null)
   const [acting, setActing] = useState(false)
   // The photo stays in the browser until the return is sent
   const [returnPhotoFile, setReturnPhotoFile] = useState(null)
@@ -392,6 +410,7 @@ export default function LoanDetailsPage() {
                     direction={direction}
                     isHighlighted={loan._id === highlightId}
                     onAction={openAction}
+                    onOpenItem={setViewingLoan}
                   />
                 ))}
               </section>
@@ -439,6 +458,12 @@ export default function LoanDetailsPage() {
             />
           )}
         </ConfirmDialog>
+        {viewingLoan && (
+          <ItemDialog
+            item={{ ...viewingLoan.item, owner: viewingLoan.owner }}
+            onClose={() => setViewingLoan(null)}
+          />
+        )}
       </main>
     </AppShell>
   )

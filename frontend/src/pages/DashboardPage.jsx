@@ -30,11 +30,11 @@ function otherPerson(loan) {
   return loan.direction === 'borrowed' ? loan.owner : loan.borrower
 }
 
-// Declined and cancelled requests aren't listed on any page
+// Sent keeps declined and cancelled requests, the owner's received list doesn't
 function loanPage(loan) {
-  if (['rejected', 'cancelled'].includes(loan.status)) return null
-  if (loan.status === 'requested') {
-    return loan.direction === 'borrowed' ? '/borrow-request?view=sent' : '/borrow-request'
+  if (['requested', 'rejected', 'cancelled'].includes(loan.status)) {
+    if (loan.direction === 'borrowed') return '/borrow-request?view=sent'
+    return loan.status === 'requested' ? '/borrow-request' : null
   }
   return `/loan-details?view=${loan.direction}`
 }

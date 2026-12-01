@@ -200,7 +200,7 @@ export default function AccountPage() {
                 />
                 <SettingToggle
                   label="Borrow request notifications"
-                  description="When someone asks to borrow your item or withdraws the request"
+                  description="When someone asks to borrow your item or cancels the request"
                   checked={preferences.borrowRequests}
                   onChange={() => togglePreference('borrowRequests')}
                 />

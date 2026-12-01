@@ -8,6 +8,7 @@ import EmptyState from '../components/EmptyState.jsx'
 import AppLoader from '../components/AppLoader.jsx'
 import Avatar from '../components/Avatar.jsx'
 import BorrowItemDialog from '../components/BorrowItemDialog.jsx'
+import ItemDialog from '../components/ItemDialog.jsx'
 import Reputation from '../components/Reputation.jsx'
 import TrustBadge from '../components/TrustBadge.jsx'
 import { useAuth } from '../auth/AuthContext.jsx'
@@ -52,7 +53,7 @@ function ItemSection({ title, items, onOpenItem }) {
       </h2>
       <div className="item-grid">
         {items.map((item) => (
-          <ItemCard key={item._id} item={item} onOpen={onOpenItem && (() => onOpenItem(item))} />
+          <ItemCard key={item._id} item={item} onOpen={() => onOpenItem(item)} />
         ))}
       </div>
     </section>
@@ -146,11 +147,18 @@ export default function ProfilePage() {
             <span>This person might have hidden their profile.</span>
           </EmptyState>
         ) : profile ? (
-          <ProfileDetails profile={profile} onOpenItem={isOwnProfile ? null : setSelectedItem} />
+          <ProfileDetails profile={profile} onOpenItem={setSelectedItem} />
         ) : (
           <AppLoader inline label="Loading profile..." />
         )}
-        {selectedItem && (
+        {/* You can't borrow your own item, so it opens without the request form */}
+        {selectedItem && isOwnProfile && (
+          <ItemDialog
+            item={{ ...selectedItem, owner: profile }}
+            onClose={() => setSelectedItem(null)}
+          />
+        )}
+        {selectedItem && !isOwnProfile && (
           <BorrowItemDialog
             item={{ ...selectedItem, owner: profile }}
             onClose={() => setSelectedItem(null)}

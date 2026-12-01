@@ -57,6 +57,10 @@
   gap: 6px;
   min-width: 0;
 }
+/* Closed requests sit below the pending ones */
+.request-list + .count-label {
+  margin-top: 28px;
+}
 /* Received groups requests under their item, the item sits in a tinted header */
 .request-group {
   overflow: hidden;
@@ -135,23 +139,6 @@
   font-size: 15px;
   font-weight: 700;
   line-height: 1.4;
-}
-/* Sent items open from the photo or name, drop the default button look */
-.request-item-open {
-  align-self: start;
-  padding: 0;
-  border: 0;
-  color: inherit;
-  background: none;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.request-item-open:hover .request-item-name {
-  text-decoration: underline;
-}
-.request-item-open:focus-visible {
-  border-radius: var(--radius-control);
 }
 .request-person {
   display: flex;

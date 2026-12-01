@@ -51,7 +51,7 @@ const returnRoute = router.route('/:id/return')
 const confirmRoute = router.route('/:id/confirm')
 // Reject a request (PATCH /api/loans/:id/reject)
 const rejectRoute = router.route('/:id/reject')
-// Withdraw a request (PATCH /api/loans/:id/cancel)
+// Cancel a request (PATCH /api/loans/:id/cancel)
 const cancelRoute = router.route('/:id/cancel')
 
 function isScore(score) {
