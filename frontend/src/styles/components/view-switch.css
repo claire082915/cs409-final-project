@@ -29,3 +29,14 @@
   font-size: 13px;
   font-weight: 500;
 }
+/* Reaches into the 3px frame so each tab is a 40px tap target on touch screens */
+@media (hover: none) {
+  .view-switch button {
+    position: relative;
+  }
+  .view-switch button::before {
+    position: absolute;
+    inset: -3px 0;
+    content: '';
+  }
+}

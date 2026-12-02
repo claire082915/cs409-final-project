@@ -17,3 +17,14 @@
   outline: 2px solid var(--brand-green);
   outline-offset: 2px;
 }
+/* A bigger tap area on touch screens, kept small enough not to reach the switch beside it */
+@media (hover: none) {
+  .info-tip {
+    position: relative;
+  }
+  .info-tip::before {
+    position: absolute;
+    inset: -8px;
+    content: '';
+  }
+}

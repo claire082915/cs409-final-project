@@ -47,8 +47,7 @@
 }
 .account-fields {
   display: grid;
-  /* Two columns so the four fields fill both rows, each stops at a normal input width */
-  grid-template-columns: repeat(2, minmax(0, 320px));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px 36px;
 }
 /* Grey @ inside the box so the username reads like it does everywhere else */
@@ -140,7 +139,8 @@
     bottom: 82px;
   }
 }
-@container (max-width: 580px) {
+/* One column until both fields fit the demo email, which needs 277px each and 762px inside the card */
+@container (max-width: 761px) {
   .account-fields {
     grid-template-columns: 1fr;
   }

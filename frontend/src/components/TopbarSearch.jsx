@@ -10,7 +10,7 @@ import {
   Popover,
 } from 'react-aria-components'
 import { Package, Search } from 'lucide-react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { apiFetch } from '../lib/api.js'
 import Avatar from './Avatar.jsx'
@@ -71,9 +71,19 @@ function PersonOption({ person }) {
 export default function TopbarSearch() {
   const navigate = useNavigate()
   const inputRef = useRef(null)
-  const [query, setQuery] = useState('')
+  const { pathname } = useLocation()
+  const [searchParams] = useSearchParams()
+  // Each page mounts its own top bar, so the results page refills the box from the address
+  const [query, setQuery] = useState(pathname === '/search' ? (searchParams.get('q') ?? '') : '')
   const [results, setResults] = useState(null)
   const [selectedItem, setSelectedItem] = useState(null)
+  // The results page already searched for the word from the address, so the box waits for typing
+  const hasTyped = useRef(false)
+
+  const typeQuery = (value) => {
+    hasTyped.current = true
+    setQuery(value)
+  }
 
   // Enter with no result highlighted opens the full results page instead
   const openResultsPage = (event) => {
@@ -99,7 +109,7 @@ export default function TopbarSearch() {
 
   useEffect(() => {
     const trimmed = query.trim()
-    if (!trimmed) {
+    if (!trimmed || !hasTyped.current) {
       return
     }
     let isCurrent = true
@@ -135,7 +145,7 @@ export default function TopbarSearch() {
         className="app-search"
         aria-label="Search items or people"
         inputValue={query}
-        onInputChange={setQuery}
+        onInputChange={typeQuery}
         selectedKey={null}
         onSelectionChange={openItem}
         // Results are already filtered by the search

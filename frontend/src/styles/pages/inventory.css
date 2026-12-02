@@ -6,6 +6,15 @@
   flex-wrap: wrap;
   gap: 10px;
 }
+/* Under the title on phones, the buttons share the width like the request buttons */
+@media (max-width: 600px) {
+  .inventory-heading-actions {
+    align-self: stretch;
+  }
+  .inventory-heading-actions > * {
+    flex: 1;
+  }
+}
 .inventory-toolbar {
   margin-bottom: 14px;
 }

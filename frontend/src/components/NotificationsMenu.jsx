@@ -142,7 +142,13 @@ export default function NotificationsMenu() {
         <Bell size={18} aria-hidden="true" />
         {unreadCount > 0 && <span className="count-badge">{unreadCount}</span>}
       </Button>
-      <Popover className="notifications-popover" placement="bottom end" offset={10}>
+      {/* 16px from each screen edge on phones, where the popover is 32px narrower than the screen */}
+      <Popover
+        className="notifications-popover"
+        placement="bottom end"
+        offset={10}
+        containerPadding={16}
+      >
         <Dialog className="notifications-dialog">
           {({ close }) => (
             <>

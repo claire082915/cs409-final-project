@@ -26,8 +26,11 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 27rem);
   align-items: start;
+  /* Centered in tall windows, safe keeps the top visible when the form is taller than the window */
+  align-content: safe center;
   gap: clamp(2rem, 6vw, 5rem);
-  padding: 2.5rem 30px 4rem;
+  /* Shrinks with the window height so the sign up card fits a 768px tall window, 3vh picked by hand */
+  padding: clamp(1rem, 3vh, 2.5rem) 30px;
 }
 
 /* ---------- Left: stacked vertically ---------- */
@@ -267,6 +270,17 @@
 .switch-link:hover {
   text-decoration: underline;
 }
+/* A bigger tap area on touch screens, held to the 8px gap so it doesn't cover the input below */
+@media (hover: none) {
+  .switch-link {
+    position: relative;
+  }
+  .switch-link::before {
+    position: absolute;
+    inset: -8px -6px;
+    content: '';
+  }
+}
 
 .auth-tab:focus-visible,
 .switch-link:focus-visible,
@@ -338,6 +352,19 @@
 }
 
 /* ---------- Responsive ---------- */
+/* The sign up card needs about 740px of window, so shorter desktop windows get tighter spacing */
+@media (min-width: 851px) and (max-height: 740px) {
+  .auth-card {
+    padding: 1.25rem 1.75rem;
+  }
+  .auth-tabs {
+    margin-bottom: 1.25rem;
+  }
+  .auth-panel {
+    gap: 0.9rem;
+  }
+}
+
 @media (max-width: 850px) {
   .auth-main {
     grid-template-columns: 1fr;
@@ -349,16 +376,16 @@
   .welcome-title {
     letter-spacing: -2.4px;
   }
+
+  /* Once stacked, the sample cards would push the form below the fold */
+  .welcome-visual {
+    display: none;
+  }
 }
 
 @media (max-width: 620px) {
   .auth-main {
     padding: 1.5rem 23px 3rem;
-  }
-
-  .welcome-visual {
-    width: min(100%, 18rem);
-    margin-top: 1.25rem;
   }
 
   .auth-card {

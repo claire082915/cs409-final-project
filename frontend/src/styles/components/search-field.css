@@ -93,7 +93,9 @@
   .search-field .filter-menu-button:last-of-type {
     margin-right: -6px;
   }
+  /* Pulls back over the field's 10px gap so the menus' top border has no hole */
   .search-field .filter-menu-button + .filter-menu-button {
+    margin-left: -10px;
     border-left: 1px solid var(--grey-250);
   }
   .search-field .filter-menu-label {

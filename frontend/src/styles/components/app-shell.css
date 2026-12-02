@@ -1,4 +1,4 @@
-/* Shared application shell and scaffold styles. */
+/* Shared application shell styles */
 /* Shared application shell used by the signed-in screens. */
 html:has(.app-shell),
 body:has(.app-shell) {
@@ -266,6 +266,22 @@ body:has(.app-shell) #root {
   height: 32px;
   font-size: 12px;
 }
+/* Touch screens get a 40px tap area without moving the icons */
+@media (hover: none) {
+  .profile-button {
+    position: relative;
+  }
+  .icon-button::before,
+  .profile-button::before {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 40px;
+    height: 40px;
+    transform: translate(-50%, -50%);
+    content: '';
+  }
+}
 .app-content {
   max-width: 1440px;
   margin: 0 auto;
@@ -312,10 +328,6 @@ body:has(.app-shell) #root {
   .screen-heading p {
     max-width: 420px;
     line-height: 1.6;
-  }
-  .scaffold-panel {
-    min-height: 260px;
-    padding: 28px 20px;
   }
   /* Lift toasts above the fixed mobile nav, which is 65px tall plus a 16px gap */
   :root:has(.mobile-nav) [data-sonner-toaster][data-y-position='bottom'] {

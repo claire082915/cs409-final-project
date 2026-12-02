@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client'
 import { CircleAlert, CircleCheck } from 'lucide-react'
 import { Toaster } from 'sonner'
 import {
+  Navigate,
   Outlet,
   Route,
   RouterProvider,
@@ -19,12 +20,8 @@ import DashboardPage from './pages/DashboardPage.jsx'
 import InventoryPage from './pages/InventoryPage.jsx'
 import BrowseBorrowPage from './pages/BrowseBorrowPage.jsx'
 import BorrowRequestPage from './pages/BorrowRequestPage.jsx'
-import LendingApprovalPage from './pages/LendingApprovalPage.jsx'
 import LoanDetailsPage from './pages/LoanDetailsPage.jsx'
-import ReminderEmailPage from './pages/ReminderEmailPage.jsx'
-import ReturnConfirmationPage from './pages/ReturnConfirmationPage.jsx'
-import MobileResponsivePage from './pages/MobileResponsivePage.jsx'
-import { AuthProvider } from './auth/AuthContext.jsx'
+import { AuthProvider, useAuth } from './auth/AuthContext.jsx'
 import RequireAuth from './auth/RequireAuth.jsx'
 import LogOutRoute from './auth/LogOutRoute.jsx'
 import AccountPage from './pages/AccountPage.jsx'
@@ -45,6 +42,11 @@ function AriaLinks() {
   )
 }
 
+function UnknownRoute() {
+  const { user, profile } = useAuth()
+  return <Navigate to={user && profile ? '/dashboard' : '/'} replace />
+}
+
 // A data router so pages like Account can block navigation with useBlocker
 const router = createBrowserRouter(
   createRoutesFromElements(
@@ -59,16 +61,12 @@ const router = createBrowserRouter(
         <Route path="/inventory" element={<InventoryPage />} />
         <Route path="/browse" element={<BrowseBorrowPage />} />
         <Route path="/borrow-request" element={<BorrowRequestPage />} />
-        <Route path="/lending-approval" element={<LendingApprovalPage />} />
         <Route path="/loan-details" element={<LoanDetailsPage />} />
-        <Route path="/reminder-email" element={<ReminderEmailPage />} />
-        <Route path="/return-confirmation" element={<ReturnConfirmationPage />} />
-        <Route path="/mobile" element={<MobileResponsivePage />} />
         <Route path="/account" element={<AccountPage />} />
         <Route path="/profile/:username" element={<ProfilePage />} />
         <Route path="/search" element={<SearchPage />} />
       </Route>
-      <Route path="*" element={<LandingPage />} />
+      <Route path="*" element={<UnknownRoute />} />
     </Route>,
   ),
   // GitHub Pages serves the app from the repository's path

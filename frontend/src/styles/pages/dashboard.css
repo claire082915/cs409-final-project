@@ -1,4 +1,5 @@
 .dashboard-page {
+  container-type: inline-size;
   color: var(--slate-900);
 }
 .dashboard-error {
@@ -34,6 +35,17 @@
   min-height: 32px;
   padding: 0 10px;
   font-size: 13px;
+}
+/* A 40px tap area on touch screens while the heading row stays 32px */
+@media (hover: none) {
+  .dashboard-section-heading .action-button {
+    position: relative;
+  }
+  .dashboard-section-heading .action-button::before {
+    position: absolute;
+    inset: -4px 0;
+    content: '';
+  }
 }
 .dashboard-list {
   /* Shows 3 rows and scrolls the rest, each row is 68px plus its 1px divider, plus the 2px list border */
@@ -102,7 +114,8 @@ a.dashboard-row:hover {
   color: var(--brand-green);
   font-weight: 600;
 }
-@media (max-width: 900px) {
+/* Uses the page width so the sidebar counts, names start getting cut below about 780px */
+@container (max-width: 800px) {
   .dashboard-sections {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -116,5 +129,9 @@ a.dashboard-row:hover {
     align-items: flex-start;
     flex-direction: column;
     gap: 5px;
+  }
+  /* Rows get taller here, so lists show in full instead of scrolling inside the page */
+  .dashboard-list {
+    max-height: none;
   }
 }

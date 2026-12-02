@@ -81,7 +81,8 @@
     height: 190px;
   }
 }
-@media (max-width: 560px) {
+/* Picked by hand, two cards still fit a name and its tags above 480px */
+@media (max-width: 480px) {
   .item-grid {
     grid-template-columns: 1fr;
   }

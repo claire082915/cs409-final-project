@@ -105,9 +105,6 @@
     flex-direction: column;
     gap: 5px;
   }
-  .loan-card-title-wrap h2 {
-    font-size: 13px;
-  }
 }
 
 .return-photo-upload {

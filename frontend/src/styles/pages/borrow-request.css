@@ -225,4 +225,8 @@
   .request-actions button {
     flex: 1;
   }
+  /* Names wrap here since the count and chevron leave little room on one line */
+  .request-title .item-open-name {
+    white-space: normal;
+  }
 }
