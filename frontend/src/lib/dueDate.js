@@ -6,7 +6,8 @@ import { isFinished } from './loanStatus.js'
 export const ANY_DUE_DATE = { range: 'any', amount: 2, unit: 'weeks' }
 
 function dueCutoff({ range, amount, unit }, today) {
-  if (range === 'week') return endOfWeek(today, navigator.language)
+  // Weeks end on Sunday everywhere, so a Friday still sees the weekend's due dates
+  if (range === 'week') return endOfWeek(today, navigator.language, 'mon')
   if (range === 'month') return endOfMonth(today)
   return today.add({ [unit]: amount })
 }
