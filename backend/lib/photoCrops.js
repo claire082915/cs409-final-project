@@ -3,6 +3,9 @@ import sharp from 'sharp'
 // Gemini scales box coordinates to 0-1000 on each axis
 const BOX_SCALE = 1000
 
+// Picked by hand, 20 crops of a full size phone photo ran past Render's 512 MB and this stays near 350 MB
+const MAX_SIDE_PX = 2048
+
 // Formats auto-populate takes, GIFs are left out since they can be animated
 const SUPPORTED_FORMATS = ['jpeg', 'png', 'webp']
 
@@ -21,8 +24,12 @@ export async function isSupportedPhoto(photo) {
 }
 
 // Apply the EXIF rotation so the model and the crops see the photo upright
-export function uprightJpeg(photo) {
-  return sharp(photo).rotate().jpeg().toBuffer()
+export function uprightResizedJpeg(photo) {
+  return sharp(photo)
+    .rotate()
+    .resize(MAX_SIDE_PX, MAX_SIDE_PX, { fit: 'inside', withoutEnlargement: true })
+    .jpeg()
+    .toBuffer()
 }
 
 // A box with no area would make sharp throw

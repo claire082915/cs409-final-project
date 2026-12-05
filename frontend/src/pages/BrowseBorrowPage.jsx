@@ -6,7 +6,7 @@ import { useSearchParams } from 'react-router-dom'
 import { useDebounce } from 'use-debounce'
 import { uniqBy } from 'lodash-es'
 import { toast } from 'sonner'
-import { Check, PackageOpen, SearchX, X } from 'lucide-react'
+import { PackageOpen, SearchX } from 'lucide-react'
 import AppShell from '../components/AppShell.jsx'
 import SearchField from '../components/SearchField.jsx'
 import ItemCard from '../components/ItemCard.jsx'
@@ -82,7 +82,6 @@ export default function BrowseBorrowPage() {
   const [loading, setLoading] = useState(true)
   const [loadingMore, setLoadingMore] = useState(false)
   const [error, setError] = useState('')
-  const [notice, setNotice] = useState('')
   // Bumped on each new search so a slow page from the old one is dropped
   const searchId = useRef(0)
   const { ref: endRef, inView: isEndInView } = useInView({ rootMargin: '400px' })
@@ -172,15 +171,6 @@ export default function BrowseBorrowPage() {
                 {error}
               </p>
             )}
-            {notice && (
-              <p className="browse-message success" role="status">
-                <Check size={16} />
-                {notice}
-                <button type="button" onClick={() => setNotice('')} aria-label="Dismiss message">
-                  <X size={15} />
-                </button>
-              </p>
-            )}
             <div className="count-label">
               <span>
                 {selectedCategories.size === 0
@@ -229,7 +219,7 @@ export default function BrowseBorrowPage() {
             item={selectedItem}
             onClose={() => setSelectedItem(null)}
             onSent={(message) => {
-              setNotice(message)
+              toast.success(message)
               setSelectedItem(null)
             }}
           />

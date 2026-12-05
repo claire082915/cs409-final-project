@@ -85,19 +85,6 @@
   color: var(--error);
   background: var(--orange-50);
 }
-.browse-message.success {
-  color: var(--green-700);
-  background: var(--green-50);
-}
-.browse-message button {
-  display: grid;
-  place-items: center;
-  margin-left: auto;
-  border: 0;
-  color: inherit;
-  background: transparent;
-  cursor: pointer;
-}
 .browse-request-modal {
   width: min(100%, 740px);
   padding: 20px;

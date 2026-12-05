@@ -3,6 +3,7 @@ import { Sparkles } from 'lucide-react'
 import { toast } from 'sonner'
 import { apiFetch } from './api.js'
 import { uploadPhoto } from './uploadPhoto.js'
+import { compressPhoto, ROOM_PHOTO_MAX_SIDE_PX } from './compressPhoto.js'
 import { refreshNotifications } from './notifications.js'
 
 const NO_TASK = {
@@ -68,7 +69,7 @@ const NEXT_MODEL_STATUSES = [429, 503]
 const RETRY_PAUSE_MS = 2000
 
 async function detectItems(id, photo) {
-  const photoUrl = await uploadPhoto(photo)
+  const photoUrl = await uploadPhoto(await compressPhoto(photo, ROOM_PHOTO_MAX_SIDE_PX))
   for (const attempt of DETECTION_MODELS.keys()) {
     if (attempt > 0) {
       await new Promise((resolve) => setTimeout(resolve, RETRY_PAUSE_MS))

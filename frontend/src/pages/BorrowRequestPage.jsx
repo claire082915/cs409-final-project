@@ -510,7 +510,8 @@ export default function BorrowRequestPage() {
   const [loading, setLoading] = useState(true)
   const [acting, setActing] = useState(false)
   const [error, setError] = useState('')
-  const highlightId = useHighlightedLoan(!loading)
+  // The list stays hidden until the tab counts load, so scrolling to the row waits for both
+  const highlightId = useHighlightedLoan(!loading && requestCounts !== null)
   const viewParam = searchParams.get('view') ?? 'received'
 
   useEffect(() => {

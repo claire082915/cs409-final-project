@@ -6,7 +6,7 @@ import User from '../models/user.js'
 import requireUser from '../middleware/requireUser.js'
 import { deletePhotos, deleteUnusedPhotos, isUserPhotoUrl, uploadPhoto } from '../lib/cloudinary.js'
 import { DETECTION_MODELS, detectItems, geminiFailure } from '../lib/detectItems.js'
-import { cropBox, hasArea, isSupportedPhoto, uprightJpeg } from '../lib/photoCrops.js'
+import { cropBox, hasArea, isSupportedPhoto, uprightResizedJpeg } from '../lib/photoCrops.js'
 import { isOnLoan, loanedItemIds, withAvailability } from '../lib/availability.js'
 import { publicOwner } from '../lib/publicProfile.js'
 import { reputationsByUser } from '../lib/reputation.js'
@@ -108,7 +108,7 @@ router.post('/detect', async (req, res) => {
     await notifyDetection(req.userId, taskId, errorMessage(message))
     return res.status(400).json({ message, data: {} })
   }
-  const image = await uprightJpeg(photo)
+  const image = await uprightResizedJpeg(photo)
   let detectedItems
   try {
     detectedItems = await detectItems(image, DETECTION_MODELS[attempt])
